@@ -189,6 +189,12 @@ export interface ToolDefinition<
    */
   annotations?: ToolAnnotations;
   /**
+   * The tool's MCP `_meta`, listed unchanged on that tool in `tools/list`.
+   * Free-form metadata for clients; the Hub reads `area` (a string) to group
+   * tools into toolsets. Omit it and no `_meta` key is listed.
+   */
+  meta?: Record<string, unknown>;
+  /**
    * The handler. Return plain data — the framework wraps it into an MCP
    * CallToolResult. Return an object with a `content` array to take full control.
    */

@@ -46,3 +46,30 @@ test('ANN-001 C1: annotations are per tool, a neighbour is not affected', async 
   assert.equal(list.find((t) => t.name === 'other')?.annotations, undefined);
   await h.close();
 });
+
+async function rawTools(h: Awaited<ReturnType<typeof startHarness>>) {
+  const token = await bindAndToken(h, 'conn-meta');
+  const res = await listTools(h.url, token);
+  assert.equal(res.status, 200);
+  return res.body.result.tools as Array<{ name: string; _meta?: Record<string, unknown> }>;
+}
+
+test('META-001: meta on a ToolDefinition appears unchanged as _meta in tools/list', async () => {
+  const h = await startHarness((s) => {
+    s.tool({ name: 'tagged', input: z.object({}), meta: { area: 'assistants', x: 1 }, handler: () => ({}) });
+  });
+  const list = await rawTools(h);
+  assert.deepEqual(list.find((t) => t.name === 'tagged')?._meta, { area: 'assistants', x: 1 });
+  await h.close();
+});
+
+test('META-001: a tool without meta lists no _meta key, and a neighbour is not affected', async () => {
+  const h = await startHarness((s) => {
+    s.tool({ name: 'tagged', input: z.object({}), meta: { area: 'models' }, handler: () => ({}) });
+    s.tool({ name: 'plain', input: z.object({}), handler: () => ({}) });
+  });
+  const list = await rawTools(h);
+  assert.equal('_meta' in list.find((t) => t.name === 'plain')!, false);
+  assert.deepEqual(list.find((t) => t.name === 'tagged')?._meta, { area: 'models' });
+  await h.close();
+});

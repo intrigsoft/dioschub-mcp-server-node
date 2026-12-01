@@ -530,6 +530,7 @@ export function createMcpServer<TAuth = unknown>(
         description: def.description,
         inputSchema: inputShape,
         ...(def.annotations ? { annotations: def.annotations } : {}),
+        ...(def.meta ? { _meta: def.meta } : {}),
       },
       async (
         args: Record<string, unknown>,

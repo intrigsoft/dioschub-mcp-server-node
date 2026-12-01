@@ -198,6 +198,21 @@ server.tool({
 });
 ```
 
+## Tool metadata
+
+A tool may carry `meta`, listed unchanged as that tool's MCP `_meta` in
+`tools/list`; a tool without it lists none. DioscHub reads `_meta.area` (a
+string) to group a server's tools into toolsets; other keys are yours. (META-001)
+
+```ts
+server.tool({
+  name: 'list_orders',
+  meta: { area: 'orders' },
+  annotations: { readOnlyHint: true },
+  handler: async (_args, ctx) => { /* … */ },
+});
+```
+
 ## Idempotency
 
 A client (the Hub) can mark a `tools/call` with a key so a retry never runs a
